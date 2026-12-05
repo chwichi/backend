@@ -1,0 +1,27 @@
+package com.chwichi.backend.report.ai;
+
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.client.RestClient;
+
+import tools.jackson.databind.json.JsonMapper;
+
+/** chwichi.ai.client 값으로 샘플·HTTP 구현 중 하나를 등록함 */
+@Configuration(proxyBeanMethods = false)
+@EnableConfigurationProperties(AiProperties.class)
+public class AiClientConfig {
+
+	@Bean
+	@ConditionalOnProperty(name = "chwichi.ai.client", havingValue = "sample", matchIfMissing = true)
+	AiReportClient sampleAiReportClient(JsonMapper jsonMapper) {
+		return new SampleAiReportClient(jsonMapper);
+	}
+
+	@Bean
+	@ConditionalOnProperty(name = "chwichi.ai.client", havingValue = "http")
+	AiReportClient httpAiReportClient(RestClient.Builder restClientBuilder, AiProperties properties) {
+		return HttpAiReportClient.create(restClientBuilder, properties);
+	}
+}

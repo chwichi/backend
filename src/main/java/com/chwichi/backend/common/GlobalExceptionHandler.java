@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import com.chwichi.backend.report.ai.AiClientException;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -32,6 +34,15 @@ public class GlobalExceptionHandler {
 	ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
 		return ResponseEntity.badRequest()
 				.body(new ErrorResponse("INVALID_INPUT", "경로 값이 올바르지 않습니다."));
+	}
+
+	/** Python 호출 실패. 원인은 로그로 구분하고, 클라이언트에는 내부 내용을 노출하지 않음 */
+	@ExceptionHandler(AiClientException.class)
+	ResponseEntity<ErrorResponse> handleAi(AiClientException e) {
+		log.error("Python 호출 실패 kind={} upstreamCode={} message={}", e.getKind(), e.getUpstreamCode(),
+				e.getMessage());
+		return ResponseEntity.status(e.getKind().status())
+				.body(new ErrorResponse(e.getKind().code(), "레포트를 만들지 못했어요. 잠시 후 다시 시도해 주세요."));
 	}
 
 	/** DB 연결 실패. 내부 오류 내용은 로그에만 남기고 응답에는 노출하지 않음 */

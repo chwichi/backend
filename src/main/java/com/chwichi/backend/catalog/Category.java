@@ -17,6 +17,10 @@ public class Category {
 	@Id
 	private Long id;
 
+	/** 카테고리 고유 코드. Python 요청의 categoryId로 사용 (W02-1-1 4-1절 예시 C-ACT) */
+	@Column(nullable = false, unique = true)
+	private String code;
+
 	@Column(nullable = false)
 	private String name;
 

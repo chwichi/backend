@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS member (
 
 CREATE TABLE IF NOT EXISTS category (
     id              BIGSERIAL PRIMARY KEY,
+    code            VARCHAR(30)  NOT NULL UNIQUE,
     name            VARCHAR(100) NOT NULL,
     sort_order      INT          NOT NULL,
     catalog_version VARCHAR(20)  NOT NULL

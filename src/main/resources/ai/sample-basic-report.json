@@ -1,0 +1,30 @@
+{
+  "requestId": "sample-request-001",
+  "status": "SUCCEEDED",
+  "categoryScores": [
+    {
+      "categoryId": "C-ACT",
+      "category": "창작·감상 활동",
+      "ratedCount": 1,
+      "score": 100
+    }
+  ],
+  "analysis": {
+    "summary": "연동 확인을 위한 고정 샘플 설명입니다.",
+    "highlights": [
+      {
+        "text": "샘플 항목에 대한 설명입니다.",
+        "evidenceItemIds": ["ACT-001"]
+      }
+    ]
+  },
+  "meta": {
+    "isSample": true,
+    "model": null,
+    "promptVersion": null,
+    "usage": {
+      "inputTokens": 0,
+      "outputTokens": 0
+    }
+  }
+}
