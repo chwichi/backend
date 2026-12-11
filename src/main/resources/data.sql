@@ -1,8 +1,8 @@
 -- W02-4-1 연결 검증용 샘플 데이터. 실제 기본 항목은 W03-1-2에서 확정
 -- 재실행해도 중복되지 않도록 고정 id + ON CONFLICT 사용
-INSERT INTO member (id, name) VALUES
-    (1, '테스트 회원'),
-    (2, '다른 회원')
+INSERT INTO member (id, name, terms_agreed_at) VALUES
+    (1, '테스트 회원', now()),
+    (2, '다른 회원', now())
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO category (id, code, name, sort_order, catalog_version) VALUES
