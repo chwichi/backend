@@ -2,6 +2,7 @@ package com.chwichi.backend.catalog;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -32,17 +33,22 @@ public class CatalogService {
 			throw ApiException.notFound("CATEGORY_NOT_FOUND", "카테고리를 찾을 수 없습니다.");
 		}
 		List<Item> items = itemRepository.findByCategoryIdAndActiveTrueOrderById(categoryId);
-		Map<Long, RatingValue> ratings = ratingRepository
+		// 메모만 있고 평가가 없는 행도 있으므로 평가값이 null이어도 행을 그대로 사용
+		Map<Long, Rating> ratings = ratingRepository
 				.findByIdMemberIdAndIdItemIdIn(memberId, items.stream().map(Item::getId).toList())
 				.stream()
-				.filter(r -> r.getRating() != null)
-				.collect(Collectors.toMap(r -> r.getId().getItemId(), Rating::getRating));
+				.collect(Collectors.toMap(r -> r.getId().getItemId(), Function.identity()));
 		return items.stream()
-				.map(item -> new ItemWithRating(item.getCode(), item.getName(), ratings.get(item.getId())))
+				.map(item -> {
+					Rating rating = ratings.get(item.getId());
+					return new ItemWithRating(item.getCode(), item.getName(),
+							rating == null ? null : rating.getRating(),
+							rating == null ? null : rating.getMemo());
+				})
 				.toList();
 	}
 
-	/** itemId는 DB id가 아니라 기본 항목 code */
-	public record ItemWithRating(String itemId, String name, RatingValue rating) {
+	/** itemId는 DB id가 아니라 기본 항목 code. memo는 없으면 null */
+	public record ItemWithRating(String itemId, String name, RatingValue rating, String memo) {
 	}
 }

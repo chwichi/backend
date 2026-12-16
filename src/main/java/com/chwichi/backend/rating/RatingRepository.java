@@ -44,4 +44,26 @@ public interface RatingRepository extends JpaRepository<Rating, RatingId> {
 			""", nativeQuery = true)
 	void upsertRating(@Param("memberId") long memberId, @Param("itemId") long itemId,
 			@Param("rating") String rating);
+
+	/**
+	 * 메모만 저장. 평가가 아직 없으면 평가값 없는 행을 만들고, 있으면 메모만 바꿈.
+	 * 평가값·rated_at은 건드리지 않으므로 메모만 있는 항목은 평가 완료로 세지 않음
+	 */
+	@Modifying
+	@Query(value = """
+			insert into rating (member_id, item_id, rating, memo, updated_at)
+			values (:memberId, :itemId, null, cast(:memo as varchar), now())
+			on conflict (member_id, item_id)
+			do update set memo = excluded.memo, updated_at = now()
+			""", nativeQuery = true)
+	void upsertMemo(@Param("memberId") long memberId, @Param("itemId") long itemId,
+			@Param("memo") String memo);
+
+	/** 메모 삭제. 평가 행이 없으면 아무것도 만들지 않음 */
+	@Modifying
+	@Query(value = """
+			update rating set memo = null, updated_at = now()
+			where member_id = :memberId and item_id = :itemId
+			""", nativeQuery = true)
+	void clearMemo(@Param("memberId") long memberId, @Param("itemId") long itemId);
 }

@@ -25,9 +25,22 @@ public class RatingController {
 		return new RatingResponse(itemId, request.rating());
 	}
 
+	/** 메모 저장(입력칸을 벗어날 때). 본문 {"memo":"..."|null}. 비어 있으면 메모 삭제. 응답은 저장된 메모 */
+	@PutMapping("/{itemId}/memo")
+	public MemoResponse saveMemo(@PathVariable String itemId, @RequestBody MemoRequest request) {
+		String memo = ratingService.saveMemo(currentMember.id(), itemId, request.memo());
+		return new MemoResponse(itemId, memo);
+	}
+
 	public record RatingRequest(RatingValue rating) {
 	}
 
 	public record RatingResponse(String itemId, RatingValue rating) {
+	}
+
+	public record MemoRequest(String memo) {
+	}
+
+	public record MemoResponse(String itemId, String memo) {
 	}
 }
