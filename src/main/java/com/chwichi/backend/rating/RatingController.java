@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.chwichi.backend.member.CurrentMember;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.RequiredArgsConstructor;
 
@@ -32,13 +33,15 @@ public class RatingController {
 		return new MemoResponse(itemId, memo);
 	}
 
-	public record RatingRequest(RatingValue rating) {
+	/** 키가 없는 본문({})은 400. 값을 지우려면 {"rating":null}처럼 null을 직접 보내야 함 */
+	public record RatingRequest(@JsonProperty(value = "rating", required = true) RatingValue rating) {
 	}
 
 	public record RatingResponse(String itemId, RatingValue rating) {
 	}
 
-	public record MemoRequest(String memo) {
+	/** 키가 없는 본문({}, 오타)은 400. 메모를 지우려면 {"memo":null}처럼 null을 직접 보내야 함 */
+	public record MemoRequest(@JsonProperty(value = "memo", required = true) String memo) {
 	}
 
 	public record MemoResponse(String itemId, String memo) {
