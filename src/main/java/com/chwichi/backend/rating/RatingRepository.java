@@ -24,13 +24,23 @@ public interface RatingRepository extends JpaRepository<Rating, RatingId> {
 			""")
 	List<RatedItem> findRatedItems(@Param("memberId") long memberId);
 
-	/** 같은 (회원, 항목) 행을 갱신. 동시에 처음 저장해도 기본키 충돌이 나지 않도록 upsert 사용 */
+	/**
+	 * 같은 (회원, 항목) 행을 갱신. 동시에 처음 저장해도 기본키 충돌이 나지 않도록 upsert 사용.
+	 * rated_at은 평가값이 새 값으로 바뀔 때만 갱신함(같은 값 재저장·해제·메모 수정은 그대로). 퀘스트 완료 판정용
+	 */
 	@Modifying
 	@Query(value = """
-			insert into rating (member_id, item_id, rating, updated_at)
-			values (:memberId, :itemId, :rating, now())
+			insert into rating (member_id, item_id, rating, rated_at, updated_at)
+			values (:memberId, :itemId, cast(:rating as varchar),
+			        case when cast(:rating as varchar) is null then null else now() end, now())
 			on conflict (member_id, item_id)
-			do update set rating = excluded.rating, updated_at = now()
+			do update set
+			    rating = excluded.rating,
+			    rated_at = case
+			        when excluded.rating is not null and excluded.rating is distinct from rating.rating then now()
+			        else rating.rated_at
+			    end,
+			    updated_at = now()
 			""", nativeQuery = true)
 	void upsertRating(@Param("memberId") long memberId, @Param("itemId") long itemId,
 			@Param("rating") String rating);

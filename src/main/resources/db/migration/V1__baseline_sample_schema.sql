@@ -1,4 +1,5 @@
--- W02-4-1 연결 검증용 최소 스키마 (W02-1-1 ERD의 MEMBER·CATEGORY·ITEM·RATING 일부 컬럼)
+-- Flyway 1번: W02-4-1 연결 검증용 최소 스키마 (schema.sql을 옮김. 이미 만든 로컬 DB는 baseline으로 1번 적용된 것으로 처리)
+-- 이후 구조 변경은 이 파일을 고치지 말고 V3, V4처럼 새 파일로 추가함
 CREATE TABLE IF NOT EXISTS member (
     id         BIGSERIAL PRIMARY KEY,
     name       VARCHAR(100) NOT NULL,
