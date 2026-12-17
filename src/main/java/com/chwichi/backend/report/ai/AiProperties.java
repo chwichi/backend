@@ -17,4 +17,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties("chwichi.ai")
 public record AiProperties(String client, String baseUrl, String internalToken, Duration connectTimeout,
 		Duration readTimeout, int maxRetries) {
+
+	/** 로그·예외 메시지에 토큰이 찍히지 않도록 가림 */
+	@Override
+	public String toString() {
+		return "AiProperties[client=" + client + ", baseUrl=" + baseUrl + ", internalToken=****, connectTimeout="
+				+ connectTimeout + ", readTimeout=" + readTimeout + ", maxRetries=" + maxRetries + "]";
+	}
 }

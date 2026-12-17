@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -20,6 +21,7 @@ import com.chwichi.backend.rating.RatingValue;
 		"POSTGRES_HOST=unused", "POSTGRES_PORT=0", "POSTGRES_DB=unused",
 		"POSTGRES_USER=unused", "POSTGRES_PASSWORD=unused" })
 @Import(TestcontainersConfiguration.class)
+@ActiveProfiles("dev")
 class SchemaConstraintsIntegrationTest {
 
 	@Autowired

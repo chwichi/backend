@@ -1,6 +1,6 @@
 package com.chwichi.backend.rating;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
@@ -30,5 +30,5 @@ public class Rating {
 	private String memo;
 
 	@Column(name = "updated_at", nullable = false)
-	private LocalDateTime updatedAt;
+	private Instant updatedAt;
 }
