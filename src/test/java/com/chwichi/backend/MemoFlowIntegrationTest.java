@@ -197,6 +197,77 @@ class MemoFlowIntegrationTest {
 				.isEqualTo("다른 회원 메모");
 	}
 
+	@Test
+	void memo_키가_없는_본문은_400이고_기존_메모를_지우지_않는다() throws Exception {
+		putMemo("ACT-001", "{\"memo\":\"유지\"}").andExpect(status().isOk());
+
+		putMemo("ACT-001", "{}")
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+		putMemo("ACT-001", "{\"memoo\":\"오타\"}")
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+
+		mockMvc.perform(get("/api/categories/1/items"))
+				.andExpect(jsonPath("$[0].memo").value("유지"));
+	}
+
+	@Test
+	void rating_키가_없는_본문은_400이고_기존_평가를_지우지_않는다() throws Exception {
+		putRating("ACT-001", "{\"rating\":\"HIGH\"}").andExpect(status().isOk());
+
+		putRating("ACT-001", "{}")
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+
+		mockMvc.perform(get("/api/categories/1/items"))
+				.andExpect(jsonPath("$[0].rating").value("HIGH"));
+		// 해제는 null을 직접 보낼 때만
+		putRating("ACT-001", "{\"rating\":null}").andExpect(status().isOk());
+		mockMvc.perform(get("/api/categories/1/items"))
+				.andExpect(jsonPath("$[0].rating").doesNotExist());
+	}
+
+	@Test
+	void 탭_줄구분문자_NUL_짝없는_서로게이트는_400이다() throws Exception {
+		// JSON 이스케이프로 보냄: 탭, U+2028, U+2029, U+0085, NUL, 짝 없는 서로게이트
+		for (String bad : new String[] { "a\\tb", "a\\u2028b", "a\\u2029b", "a\\u0085b", "a\\u0000b", "a\\ud800b" }) {
+			putMemo("ACT-001", "{\"memo\":\"" + bad + "\"}")
+					.andExpect(status().isBadRequest())
+					.andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+		}
+		assertThat(jdbcTemplate.queryForObject("select count(*) from rating", Integer.class)).isZero();
+	}
+
+	@Test
+	void 형식과_길이는_항목을_찾기_전에_검사한다() throws Exception {
+		putMemo("NOPE-999", "{\"memo\":\"" + "가".repeat(21) + "\"}")
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("MEMO_TOO_LONG"));
+		putMemo("NOPE-999", "{\"memo\":\"a\\u0000b\"}")
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+	}
+
+	@Test
+	void 아주_긴_메모도_400이다() throws Exception {
+		putMemo("ACT-001", "{\"memo\":\"" + "가".repeat(200_000) + "\"}")
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("MEMO_TOO_LONG"));
+	}
+
+	@Test
+	void 메모를_지워도_다른_회원의_메모는_그대로다() throws Exception {
+		jdbcTemplate.update("insert into rating (member_id, item_id, memo) values (2, 1, '다른 회원 메모')");
+		putMemo("ACT-001", "{\"memo\":\"내 메모\"}").andExpect(status().isOk());
+
+		putMemo("ACT-001", "{\"memo\":null}").andExpect(status().isOk());
+
+		assertThat(jdbcTemplate.queryForObject(
+				"select memo from rating where member_id = 2 and item_id = 1", String.class))
+				.isEqualTo("다른 회원 메모");
+	}
+
 	private ResultActions putMemo(String itemId, String body) throws Exception {
 		return mockMvc.perform(put("/api/ratings/{itemId}/memo", itemId)
 				.contentType(MediaType.APPLICATION_JSON)

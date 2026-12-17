@@ -35,8 +35,9 @@ public class RatingService {
 	 */
 	@Transactional
 	public String saveMemo(long memberId, String itemCode, String rawMemo) {
-		Item item = findItem(itemCode);
+		// 형식·길이를 먼저 확인해서, 잘못된 메모는 항목 조회 없이 바로 400으로 거절함
 		String memo = normalizeMemo(rawMemo);
+		Item item = findItem(itemCode);
 		if (memo == null) {
 			ratingRepository.clearMemo(memberId, item.getId());
 		} else {
@@ -53,13 +54,24 @@ public class RatingService {
 		if (memo.isEmpty()) {
 			return null;
 		}
-		if (memo.indexOf('\n') >= 0 || memo.indexOf('\r') >= 0) {
-			throw ApiException.badRequest("INVALID_INPUT", "메모는 한 줄로 입력해 주세요.");
+		// 아주 긴 입력은 글자 수를 세기 전에 바로 거절(20글자는 UTF-16으로 최대 40칸)
+		if (memo.length() > MEMO_MAX_LENGTH * 2) {
+			throw tooLong();
+		}
+		// 줄바꿈·탭·제어 문자(NUL 포함), 줄 구분 문자(U+2028·2029), 짝 없는 서로게이트는 저장하지 않음
+		boolean invalid = memo.codePoints().anyMatch(
+				cp -> Character.isISOControl(cp) || cp == 0x2028 || cp == 0x2029 || (cp >= 0xD800 && cp <= 0xDFFF));
+		if (invalid) {
+			throw ApiException.badRequest("INVALID_INPUT", "메모에 사용할 수 없는 문자가 있어요. 한 줄 글자만 입력해 주세요.");
 		}
 		if (memo.codePointCount(0, memo.length()) > MEMO_MAX_LENGTH) {
-			throw ApiException.badRequest("MEMO_TOO_LONG", "메모는 " + MEMO_MAX_LENGTH + "자까지 입력할 수 있어요.");
+			throw tooLong();
 		}
 		return memo;
+	}
+
+	private static ApiException tooLong() {
+		return ApiException.badRequest("MEMO_TOO_LONG", "메모는 " + MEMO_MAX_LENGTH + "자까지 입력할 수 있어요.");
 	}
 
 	private Item findItem(String itemCode) {
