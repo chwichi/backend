@@ -24,6 +24,10 @@ public class Category {
 	@Column(nullable = false)
 	private String name;
 
+	/** 상위 묶음 코드: ACT(활동)·PLC(장소)·FOD(음식). 퀘스트·코인의 카테고리 단위 */
+	@Column(name = "group_code", nullable = false)
+	private String groupCode;
+
 	@Column(name = "sort_order", nullable = false)
 	private int sortOrder;
 

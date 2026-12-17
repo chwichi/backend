@@ -6,9 +6,9 @@ INSERT INTO member (id, name, terms_agreed_at) VALUES
     (2, '다른 회원', now())
 ON CONFLICT DO NOTHING;
 
-INSERT INTO category (id, code, name, sort_order, catalog_version) VALUES
-    (1, 'C-ACT', '창작·감상 활동', 1, 'sample-v1'),
-    (2, 'C-FOOD', '음식', 2, 'sample-v1')
+INSERT INTO category (id, code, name, group_code, sort_order, catalog_version) VALUES
+    (1, 'C-ACT', '창작·감상 활동', 'ACT', 1, 'sample-v1'),
+    (2, 'C-FOOD', '음식', 'FOD', 2, 'sample-v1')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO item (id, category_id, code, name, catalog_version) VALUES

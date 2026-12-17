@@ -27,7 +27,9 @@ class DeployDefaultsIntegrationTest {
 	@Nested
 	@SpringBootTest(properties = { "POSTGRES_HOST=unused", "POSTGRES_PORT=0", "POSTGRES_DB=unused",
 			"POSTGRES_USER=unused", "POSTGRES_PASSWORD=unused", "AI_BASE_URL=http://127.0.0.1:1",
-			"AI_INTERNAL_TOKEN=deploy-test-token", "DEV_REPORT_CHECK_ENABLED=true" })
+			"AI_INTERNAL_TOKEN=deploy-test-token", "DEV_REPORT_CHECK_ENABLED=true",
+			// 로컬 .env에 spring.profiles.active=dev가 있어도 dev가 켜지지 않게 비움
+			"spring.profiles.active=" })
 	@AutoConfigureMockMvc
 	@Import(TestcontainersConfiguration.class)
 	class WithoutDevProfile {
@@ -39,10 +41,21 @@ class DeployDefaultsIntegrationTest {
 		JdbcTemplate jdbc;
 
 		@Test
-		void 샘플_회원과_항목이_들어가지_않는다() {
+		void 샘플_회원과_샘플_항목은_들어가지_않고_임시_카탈로그만_있다() {
 			assertThat(jdbc.queryForObject("select count(*) from member", Integer.class)).isZero();
-			assertThat(jdbc.queryForObject("select count(*) from category", Integer.class)).isZero();
-			assertThat(jdbc.queryForObject("select count(*) from item", Integer.class)).isZero();
+			assertThat(jdbc.queryForObject("select count(*) from category where catalog_version <> 'draft-v1'",
+					Integer.class)).isZero();
+			assertThat(jdbc.queryForObject("select count(*) from item where catalog_version <> 'draft-v1'",
+					Integer.class)).isZero();
+			assertThat(jdbc.queryForObject("select count(*) from category", Integer.class)).isEqualTo(40);
+			assertThat(jdbc.queryForObject("select count(*) from item", Integer.class)).isEqualTo(400);
+			// 상위 묶음은 활동 12·장소 13·음식 15개 분야
+			assertThat(jdbc.queryForList("select group_code || ':' || count(*) from category group by group_code order by group_code",
+					String.class)).containsExactly("ACT:12", "FOD:15", "PLC:13");
+			// 분야마다 10개씩, 비어 있는 카테고리는 없음
+			assertThat(jdbc.queryForObject(
+					"select count(*) from category c where (select count(*) from item i where i.category_id = c.id) <> 10",
+					Integer.class)).isZero();
 		}
 
 		@Test

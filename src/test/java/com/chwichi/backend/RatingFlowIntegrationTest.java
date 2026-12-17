@@ -41,7 +41,9 @@ class RatingFlowIntegrationTest {
 	void 카테고리_목록과_항목_수를_조회한다() throws Exception {
 		mockMvc.perform(get("/api/categories"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.length()").value(2))
+				.andExpect(jsonPath("$.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(2)))
+				.andExpect(jsonPath("$[0].code").value("C-ACT"))
+				.andExpect(jsonPath("$[0].group").value("ACT"))
 				.andExpect(jsonPath("$[0].name").value("창작·감상 활동"))
 				.andExpect(jsonPath("$[0].totalCount").value(3))
 				.andExpect(jsonPath("$[0].ratedCount").value(0));
