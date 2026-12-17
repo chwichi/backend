@@ -3,51 +3,56 @@
 -- 확정 카탈로그가 나오면 이 파일을 확정 내용으로 교체하고 DB를 새로 만든다 (출시 전에만 가능. 사용자 기록이 생긴 뒤에는 V5로 추가)
 -- 카테고리 = 엑셀 "분야", 항목 ID·이름 = 엑셀 값 그대로, 카테고리 코드는 임시 부여, 항목 선별은 미검토 상태의 후보 중 자동 선택
 
+-- 상위 묶음: 활동(ACT)·장소(PLC)·음식(FOD). 개발용 샘플 카테고리가 이미 있는 DB도 같은 묶음으로 맞춤
+ALTER TABLE category ADD COLUMN group_code VARCHAR(10);
+UPDATE category SET group_code = 'ACT' WHERE code = 'C-ACT';
+UPDATE category SET group_code = 'FOD' WHERE code = 'C-FOOD';
+
 -- 개발용 샘플(id 1·2번 등)과 id가 겹치지 않게 번호를 띄워서 시작
 SELECT setval('category_id_seq', GREATEST((SELECT last_value FROM category_id_seq), 1000));
 SELECT setval('item_id_seq', GREATEST((SELECT last_value FROM item_id_seq), 10000));
 
-INSERT INTO category (code, name, sort_order, catalog_version) VALUES
-    ('C-ACT-01', '감상', 101, 'draft-v1'),
-    ('C-ACT-02', '기록과 표현', 102, 'draft-v1'),
-    ('C-ACT-03', '손으로 만들기', 103, 'draft-v1'),
-    ('C-ACT-04', '디지털 창작', 104, 'draft-v1'),
-    ('C-ACT-05', '음악과 무대', 105, 'draft-v1'),
-    ('C-ACT-06', '몸 움직이기', 106, 'draft-v1'),
-    ('C-ACT-07', '스포츠와 놀이', 107, 'draft-v1'),
-    ('C-ACT-08', '야외 탐색', 108, 'draft-v1'),
-    ('C-ACT-09', '지식과 게임', 109, 'draft-v1'),
-    ('C-ACT-10', '생활과 관계', 110, 'draft-v1'),
-    ('C-ACT-11', '관찰과 발견', 111, 'draft-v1'),
-    ('C-ACT-12', '감각 탐색', 112, 'draft-v1'),
-    ('C-PLC-01', '자연 풍경', 113, 'draft-v1'),
-    ('C-PLC-02', '정원과 공원', 114, 'draft-v1'),
-    ('C-PLC-03', '도시와 건축', 115, 'draft-v1'),
-    ('C-PLC-04', '역사와 문화', 116, 'draft-v1'),
-    ('C-PLC-05', '공연과 콘텐츠', 117, 'draft-v1'),
-    ('C-PLC-06', '배움과 제작', 118, 'draft-v1'),
-    ('C-PLC-07', '식사와 휴식', 119, 'draft-v1'),
-    ('C-PLC-08', '쇼핑과 구경', 120, 'draft-v1'),
-    ('C-PLC-09', '운동과 레저', 121, 'draft-v1'),
-    ('C-PLC-10', '놀이와 체험', 122, 'draft-v1'),
-    ('C-PLC-11', '휴양과 숙박', 123, 'draft-v1'),
-    ('C-PLC-12', '이동과 일상', 124, 'draft-v1'),
-    ('C-PLC-13', '모임과 행사', 125, 'draft-v1'),
-    ('C-FOD-01', '한식 식사', 126, 'draft-v1'),
-    ('C-FOD-02', '한식 주찬', 127, 'draft-v1'),
-    ('C-FOD-03', '한식 반찬', 128, 'draft-v1'),
-    ('C-FOD-04', '간편식', 129, 'draft-v1'),
-    ('C-FOD-05', '일식', 130, 'draft-v1'),
-    ('C-FOD-06', '중식', 131, 'draft-v1'),
-    ('C-FOD-07', '아시아 음식', 132, 'draft-v1'),
-    ('C-FOD-08', '유럽 음식', 133, 'draft-v1'),
-    ('C-FOD-09', '세계 음식', 134, 'draft-v1'),
-    ('C-FOD-10', '식재료', 135, 'draft-v1'),
-    ('C-FOD-11', '과일과 견과', 136, 'draft-v1'),
-    ('C-FOD-12', '유제품과 대체품', 137, 'draft-v1'),
-    ('C-FOD-13', '빵과 과자', 138, 'draft-v1'),
-    ('C-FOD-14', '간식과 디저트', 139, 'draft-v1'),
-    ('C-FOD-15', '음료', 140, 'draft-v1');
+INSERT INTO category (code, name, group_code, sort_order, catalog_version) VALUES
+    ('C-ACT-01', '감상', 'ACT', 101, 'draft-v1'),
+    ('C-ACT-02', '기록과 표현', 'ACT', 102, 'draft-v1'),
+    ('C-ACT-03', '손으로 만들기', 'ACT', 103, 'draft-v1'),
+    ('C-ACT-04', '디지털 창작', 'ACT', 104, 'draft-v1'),
+    ('C-ACT-05', '음악과 무대', 'ACT', 105, 'draft-v1'),
+    ('C-ACT-06', '몸 움직이기', 'ACT', 106, 'draft-v1'),
+    ('C-ACT-07', '스포츠와 놀이', 'ACT', 107, 'draft-v1'),
+    ('C-ACT-08', '야외 탐색', 'ACT', 108, 'draft-v1'),
+    ('C-ACT-09', '지식과 게임', 'ACT', 109, 'draft-v1'),
+    ('C-ACT-10', '생활과 관계', 'ACT', 110, 'draft-v1'),
+    ('C-ACT-11', '관찰과 발견', 'ACT', 111, 'draft-v1'),
+    ('C-ACT-12', '감각 탐색', 'ACT', 112, 'draft-v1'),
+    ('C-PLC-01', '자연 풍경', 'PLC', 113, 'draft-v1'),
+    ('C-PLC-02', '정원과 공원', 'PLC', 114, 'draft-v1'),
+    ('C-PLC-03', '도시와 건축', 'PLC', 115, 'draft-v1'),
+    ('C-PLC-04', '역사와 문화', 'PLC', 116, 'draft-v1'),
+    ('C-PLC-05', '공연과 콘텐츠', 'PLC', 117, 'draft-v1'),
+    ('C-PLC-06', '배움과 제작', 'PLC', 118, 'draft-v1'),
+    ('C-PLC-07', '식사와 휴식', 'PLC', 119, 'draft-v1'),
+    ('C-PLC-08', '쇼핑과 구경', 'PLC', 120, 'draft-v1'),
+    ('C-PLC-09', '운동과 레저', 'PLC', 121, 'draft-v1'),
+    ('C-PLC-10', '놀이와 체험', 'PLC', 122, 'draft-v1'),
+    ('C-PLC-11', '휴양과 숙박', 'PLC', 123, 'draft-v1'),
+    ('C-PLC-12', '이동과 일상', 'PLC', 124, 'draft-v1'),
+    ('C-PLC-13', '모임과 행사', 'PLC', 125, 'draft-v1'),
+    ('C-FOD-01', '한식 식사', 'FOD', 126, 'draft-v1'),
+    ('C-FOD-02', '한식 주찬', 'FOD', 127, 'draft-v1'),
+    ('C-FOD-03', '한식 반찬', 'FOD', 128, 'draft-v1'),
+    ('C-FOD-04', '간편식', 'FOD', 129, 'draft-v1'),
+    ('C-FOD-05', '일식', 'FOD', 130, 'draft-v1'),
+    ('C-FOD-06', '중식', 'FOD', 131, 'draft-v1'),
+    ('C-FOD-07', '아시아 음식', 'FOD', 132, 'draft-v1'),
+    ('C-FOD-08', '유럽 음식', 'FOD', 133, 'draft-v1'),
+    ('C-FOD-09', '세계 음식', 'FOD', 134, 'draft-v1'),
+    ('C-FOD-10', '식재료', 'FOD', 135, 'draft-v1'),
+    ('C-FOD-11', '과일과 견과', 'FOD', 136, 'draft-v1'),
+    ('C-FOD-12', '유제품과 대체품', 'FOD', 137, 'draft-v1'),
+    ('C-FOD-13', '빵과 과자', 'FOD', 138, 'draft-v1'),
+    ('C-FOD-14', '간식과 디저트', 'FOD', 139, 'draft-v1'),
+    ('C-FOD-15', '음료', 'FOD', 140, 'draft-v1');
 
 INSERT INTO item (category_id, code, name, catalog_version)
 SELECT c.id, v.code, v.name, 'draft-v1'
@@ -455,3 +460,5 @@ FROM (VALUES
 ) AS v (category_code, code, name)
 JOIN category c ON c.code = v.category_code
 ORDER BY v.code;
+
+ALTER TABLE category ALTER COLUMN group_code SET NOT NULL;

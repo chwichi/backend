@@ -49,6 +49,9 @@ class DeployDefaultsIntegrationTest {
 					Integer.class)).isZero();
 			assertThat(jdbc.queryForObject("select count(*) from category", Integer.class)).isEqualTo(40);
 			assertThat(jdbc.queryForObject("select count(*) from item", Integer.class)).isEqualTo(400);
+			// 상위 묶음은 활동 12·장소 13·음식 15개 분야
+			assertThat(jdbc.queryForList("select group_code || ':' || count(*) from category group by group_code order by group_code",
+					String.class)).containsExactly("ACT:12", "FOD:15", "PLC:13");
 			// 분야마다 10개씩, 비어 있는 카테고리는 없음
 			assertThat(jdbc.queryForObject(
 					"select count(*) from category c where (select count(*) from item i where i.category_id = c.id) <> 10",

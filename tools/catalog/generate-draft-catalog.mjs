@@ -4,6 +4,7 @@
 //   node tools/catalog/generate-draft-catalog.mjs --act 활동.xlsx --place 장소.xlsx --food 음식.xlsx
 //
 // 규칙
+// - 상위 묶음(group_code) = 활동(ACT)·장소(PLC)·음식(FOD) 3개. 퀘스트·코인의 "카테고리" 단위는 이 상위 묶음이다.
 // - 카테고리 = 엑셀 C열 "분야" (활동 12 + 장소 13 + 음식 15 = 40개). D열 "카테고리"는 쓰지 않는다.
 // - 항목 = 분야마다 per-category개(기본 10). D열 카테고리를 번갈아 가며 엑셀 순서대로 뽑아 한쪽에 몰리지 않게 한다.
 //   같은 입력이면 항상 같은 결과가 나온다.
@@ -116,7 +117,7 @@ for (const kind of KINDS) {
   for (const [field, groups] of fields) {
     n++
     const code = `C-${kind.prefix}-${String(n).padStart(2, '0')}`
-    categories.push({ code, name: field, kind: kind.label })
+    categories.push({ code, name: field, kind: kind.label, group: kind.prefix })
     const queues = [...groups.values()].map((list) => [...list])
     const picked = []
     while (picked.length < perCategory && queues.some((q) => q.length)) {
@@ -142,14 +143,19 @@ lines.push('-- tools/catalog/generate-draft-catalog.mjs로 만든 파일이라 �
 lines.push('-- 확정 카탈로그가 나오면 이 파일을 확정 내용으로 교체하고 DB를 새로 만든다 (출시 전에만 가능. 사용자 기록이 생긴 뒤에는 V5로 추가)')
 lines.push('-- 카테고리 = 엑셀 "분야", 항목 ID·이름 = 엑셀 값 그대로, 카테고리 코드는 임시 부여, 항목 선별은 미검토 상태의 후보 중 자동 선택')
 lines.push('')
+lines.push('-- 상위 묶음: 활동(ACT)·장소(PLC)·음식(FOD). 개발용 샘플 카테고리가 이미 있는 DB도 같은 묶음으로 맞춤')
+lines.push('ALTER TABLE category ADD COLUMN group_code VARCHAR(10);')
+lines.push("UPDATE category SET group_code = 'ACT' WHERE code = 'C-ACT';")
+lines.push("UPDATE category SET group_code = 'FOD' WHERE code = 'C-FOOD';")
+lines.push('')
 lines.push('-- 개발용 샘플(id 1·2번 등)과 id가 겹치지 않게 번호를 띄워서 시작')
 lines.push("SELECT setval('category_id_seq', GREATEST((SELECT last_value FROM category_id_seq), 1000));")
 lines.push("SELECT setval('item_id_seq', GREATEST((SELECT last_value FROM item_id_seq), 10000));")
 lines.push('')
-lines.push('INSERT INTO category (code, name, sort_order, catalog_version) VALUES')
+lines.push('INSERT INTO category (code, name, group_code, sort_order, catalog_version) VALUES')
 lines.push(
   categories
-    .map((c, i) => `    (${sqlText(c.code)}, ${sqlText(c.name)}, ${SORT_BASE + i + 1}, ${sqlText(version)})`)
+    .map((c, i) => `    (${sqlText(c.code)}, ${sqlText(c.name)}, ${sqlText(c.group)}, ${SORT_BASE + i + 1}, ${sqlText(version)})`)
     .join(',\n') + ';',
 )
 lines.push('')
@@ -160,5 +166,7 @@ lines.push(items.map((it) => `    (${sqlText(it.category)}, ${sqlText(it.code)},
 lines.push(') AS v (category_code, code, name)')
 lines.push('JOIN category c ON c.code = v.category_code')
 lines.push('ORDER BY v.code;')
+lines.push('')
+lines.push('ALTER TABLE category ALTER COLUMN group_code SET NOT NULL;')
 writeFileSync(out, lines.join('\n') + '\n', 'utf8')
 console.log(`카테고리 ${categories.length}개, 항목 ${items.length}개 → ${out}`)
